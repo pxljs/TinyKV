@@ -29,7 +29,7 @@ namespace std {
 }
 
 int main() {
-    // using namespace std::chrono_literals;
+    using namespace std::chrono_literals;
 
     // std::cout << "--- Phase 8: Extreme Performance with Memory Pools ---\n";
 
@@ -64,5 +64,28 @@ int main() {
     // if (val) {
     //     std::cout << "Verified data: key_99999 = " << *val << std::endl;
     // }
+    std::string log_file = "./logs/kv_store.log";
+
+    {
+        std::cout << "--- Session 1: Writing data ---\n";
+        tiny_kv::FileWALPersistencePolicy wal(log_file);
+        tiny_kv::KVStore<int, int, tiny_kv::NoCleanupPolicy, tiny_kv::FileWALPersistencePolicy> store(std::move(wal));
+
+        store.put(1, 100, 10s);
+        store.put(2, 200, 20s);
+        std::cout << "Data saved to WAL. Closing store...\n";
+    } // 此时 store 析构，模拟程序退出
+
+    std::cout << "\n--- Session 2: Recovering data ---\n";
+    {
+        tiny_kv::FileWALPersistencePolicy wal(log_file);
+        tiny_kv::KVStore<int, int, tiny_kv::NoCleanupPolicy, tiny_kv::FileWALPersistencePolicy> store(std::move(wal));
+
+        auto v1 = store.get(1);
+        auto v2 = store.get(2);
+
+        if (v1 && *v1 == 100) std::cout << "Recovered Key 1: 100\n";
+        if (v2 && *v2 == 200) std::cout << "Recovered Key 2: 200\n";
+    }
     return 0;
 }
