@@ -55,7 +55,7 @@ FetchContent_MakeAvailable(googletest)
 
 FetchContent_Declare(
     google_benchmark
-    URL https://github.com/google/benchmark/archive/refs/heads/main.zip
+    SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/google_benchmark
 )
 FetchContent_MakeAvailable(google_benchmark)
 
